@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>N CUT MEDIA — Tinkoo | Cinematic Film Studio</title>
+<meta name="description" content="N CUT MEDIA — a one-man cinematic studio by Tinkoo. Director, actor, writer, cinematographer, editor, animator.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,500;0,9..144,600;1,9..144,400;1,9..144,500&family=Work+Sans:wght@300;400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#0F0E0C;
+    --ink-2:#17140F;
+    --bone:#E8E1D3;
+    --bone-dim:#B9B2A2;
+    --amber:#C7862B;
+    --amber-dim:#8C6122;
+    --slate:#35474A;
+    --red:#8B2E2E;
+    --line: rgba(232,225,211,0.14);
+    --disp: 'Fraunces', serif;
+    --body: 'Work Sans', sans-serif;
+    --mono: 'Space Mono', monospace;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--ink);
+    color:var(--bone);
+    font-family:var(--body);
+    overflow-x:hidden;
+    -webkit-font-smoothing:antialiased;
+  }
+  @media (prefers-reduced-motion: reduce){
+    html{scroll-behavior:auto;}
+    *{animation-duration:0.001ms !important; animation-iteration-count:1 !important; transition-duration:0.001ms !important;}
+  }
+  a{color:inherit;}
+  ::selection{background:var(--amber);color:var(--ink);}
+
+  /* film grain overlay */
+  .grain{
+    position:fixed; inset:0; pointer-events:none; z-index:60;
+    opacity:0.06; mix-blend-mode:overlay;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  .vignette{
+    position:fixed; inset:0; pointer-events:none; z-index:59;
+    background:radial-gradient(ellipse at center, transparent 40%, rgba(0,0,0,0.55) 100%);
+  }
+
+  /* ===== scrubber nav ===== */
+  .scrubber{
+    position:fixed; top:0; left:0; right:0; z-index:50;
+    display:flex; align-items:center; gap:0;
+    padding:18px clamp(20px,4vw,48px);
+    background:linear-gradient(180deg, rgba(15,14,12,0.92), rgba(15,14,12,0));
+    font-family:var(--mono);
+  }
+  .scrubber .brand{
+    font-family:var(--disp); font-weight:600; font-size:15px; letter-spacing:0.14em;
+    margin-right:auto; text-transform:uppercase;
+  }
+  .scrubber .brand span{color:var(--amber);}
+  .scrubber .rec{
+    display:flex; align-items:center; gap:8px; font-size:11px; letter-spacing:0.08em; color:var(--bone-dim);
+  }
+  .rec .dot{width:7px;height:7px;border-radius:50%;background:var(--red);animation:blink 1.6s infinite;}
+  @keyframes blink{0%,100%{opacity:1;}50%{opacity:0.25;}}
+  .scrubber .clock{margin-left:20px;font-size:11px;color:var(--bone-dim);letter-spacing:0.05em;min-width:64px;}
+
+  .track{
+    position:fixed; bottom:0; left:0; right:0; z-index:50; height:2px;
+    background:var(--line);
+  }
+  .track-fill{
+    height:100%; width:0%; background:var(--amber);
+    transition:width 0.1s linear;
+  }
+  .marks{
+    position:fixed; bottom:6px; left:0; right:0; z-index:50;
+    display:flex; justify-content:space-between;
+    padding:0 clamp(20px,4vw,48px);
+    font-family:var(--mono); font-size:10px; color:var(--bone-dim); letter-spacing:0.05em;
+    pointer-events:none;
+  }
+  .marks span{opacity:0.5; transition:opacity 0.3s, color 0.3s;}
+  .marks span.active{opacity:1; color:var(--amber);}
+
+  section{
+    padding:min(18vh,140px) clamp(20px,6vw,90px);
+    position:relative;
+    border-bottom:1px solid var(--line);
+  }
+  .tc{
+    font-family:var(--mono); font-size:12px; color:var(--amber); letter-spacing:0.12em;
+    display:flex; align-items:center; gap:12px; margin-bottom:22px; text-transform:uppercase;
+  }
+  .tc::before{content:'';width:26px;height:1px;background:var(--amber-dim);}
+
+  /* ===== hero ===== */
+  .hero{
+    min-height:100vh; display:flex; flex-direction:column; justify-content:center;
+    padding-top:120px; border-bottom:1px solid var(--line);
+    background:
+      radial-gradient(ellipse 900px 500px at 18% 12%, rgba(199,134,43,0.10), transparent 60%),
+      radial-gradient(ellipse 700px 500px at 85% 90%, rgba(53,71,74,0.28), transparent 60%);
+  }
+  .hero-eyebrow{
+    font-family:var(--mono); font-size:12px; letter-spacing:0.2em; color:var(--bone-dim);
+    text-transform:uppercase; margin-bottom:26px; opacity:0;
+    animation:riseIn 0.9s 0.15s forwards cubic-bezier(.2,.8,.2,1);
+  }
+  h1.title{
+    font-family:var(--disp); font-weight:600; text-transform:uppercase;
+    font-size:clamp(3.4rem, 10vw, 8.4rem); line-height:0.92; letter-spacing:-0.01em;
+    opacity:0; animation:riseIn 1s 0.3s forwards cubic-bezier(.2,.8,.2,1);
+  }
+  h1.title em{
+    font-style:italic; font-weight:400; color:var(--amber); display:block;
+    font-size:0.42em; letter-spacing:0.01em; margin-top:6px;
+  }
+  .hero-sub{
+    max-width:560px; margin-top:34px; font-size:1.05rem; line-height:1.7; color:var(--bone-dim);
+    font-weight:300; opacity:0; animation:riseIn 0.9s 0.55s forwards cubic-bezier(.2,.8,.2,1);
+  }
+  .hero-roles{
+    display:flex; flex-wrap:wrap; gap:10px 0; margin-top:44px;
+    font-family:var(--mono); font-size:12.5px; letter-spacing:0.04em; color:var(--bone);
+    opacity:0; animation:riseIn 0.9s 0.75s forwards cubic-bezier(.2,.8,.2,1);
+  }
+  .hero-roles span{
+    padding:0 16px; border-right:1px solid var(--line);
+  }
+  .hero-roles span:first-child{padding-left:0;}
+  .hero-roles span:last-child{border-right:none;}
+  @keyframes riseIn{from{opacity:0; transform:translateY(18px);} to{opacity:1; transform:translateY(0);}}
+
+  .scrolldown{
+    position:absolute; bottom:52px; left:clamp(20px,6vw,90px);
+    font-family:var(--mono); font-size:11px; color:var(--bone-dim); letter-spacing:0.1em;
+    display:flex; align-items:center; gap:10px;
+  }
+  .scrolldown .bar{width:1px;height:34px;background:linear-gradient(var(--amber), transparent); animation:drop 1.8s infinite ease-in-out;}
+  @keyframes drop{0%{transform:scaleY(0); transform-origin:top;}50%{transform:scaleY(1); transform-origin:top;}51%{transform-origin:bottom;}100%{transform:scaleY(0); transform-origin:bottom;}}
+
+  /* reveal on scroll */
+  .reveal{opacity:0; transform:translateY(28px); transition:opacity 0.8s cubic-bezier(.2,.8,.2,1), transform 0.8s cubic-bezier(.2,.8,.2,1);}
+  .reveal.in{opacity:1; transform:translateY(0);}
+
+  /* ===== now filming ===== */
+  .now-filming{background:var(--ink-2);}
+  .nf-badge{
+    display:inline-flex; align-items:center; gap:8px; font-family:var(--mono); font-size:11px;
+    letter-spacing:0.1em; color:var(--red); border:1px solid rgba(139,46,46,0.5);
+    padding:6px 12px; text-transform:uppercase; margin-bottom:26px;
+  }
+  .nf-badge .dot{width:6px;height:6px;border-radius:50%;background:var(--red);animation:blink 1.6s infinite;}
+  .nf-grid{display:grid; grid-template-columns:1.1fr 0.9fr; gap:70px; align-items:start;}
+  @media(max-width:860px){.nf-grid{grid-template-columns:1fr; gap:40px;}}
+  .nf-title{font-family:var(--disp); font-weight:500; font-size:clamp(2.4rem,5vw,4.2rem); line-height:1.02; letter-spacing:-0.01em;}
+  .nf-title i{color:var(--amber); font-style:italic; font-weight:400;}
+  .nf-desc{margin-top:24px; color:var(--bone-dim); line-height:1.8; font-size:1.02rem; font-weight:300; max-width:56ch;}
+  .nf-meta{font-family:var(--mono); font-size:12px;}
+  .nf-meta .row{display:flex; justify-content:space-between; padding:16px 0; border-top:1px solid var(--line); color:var(--bone-dim);}
+  .nf-meta .row:last-child{border-bottom:1px solid var(--line);}
+  .nf-meta .row strong{color:var(--bone); font-weight:400; text-align:right; max-width:60%;}
+
+  /* ===== credits / roles ===== */
+  .credits-list{margin-top:10px;}
+  .credit-row{
+    display:grid; grid-template-columns:90px 1fr auto; align-items:baseline; gap:24px;
+    padding:26px 0; border-top:1px solid var(--line); cursor:default;
+    transition:padding-left 0.4s cubic-bezier(.2,.8,.2,1), border-color 0.4s;
+  }
+  .credit-row:last-child{border-bottom:1px solid var(--line);}
+  .credit-row:hover{padding-left:14px; border-color:var(--amber-dim);}
+  .credit-row .cue{font-family:var(--mono); font-size:12px; color:var(--amber);}
+  .credit-row .role{font-family:var(--disp); font-size:clamp(1.5rem,3vw,2.1rem); font-weight:500;}
+  .credit-row .desc{
+    font-family:var(--body); font-size:0.88rem; color:var(--bone-dim); font-weight:300;
+    grid-column:2; max-width:52ch; margin-top:4px;
+  }
+  .credit-row .tag{font-family:var(--mono); font-size:11px; color:var(--bone-dim); align-self:start; letter-spacing:0.05em;}
+
+  /* ===== about ===== */
+  .about-grid{display:grid; grid-template-columns:0.8fr 1.2fr; gap:70px;}
+  @media(max-width:860px){.about-grid{grid-template-columns:1fr; gap:34px;}}
+  .about-lead{
+    font-family:var(--disp); font-weight:400; font-style:italic; font-size:clamp(1.6rem,3vw,2.3rem);
+    line-height:1.35; color:var(--bone);
+  }
+  .about-lead b{font-style:normal; font-weight:600; color:var(--amber);}
+  .about-body{color:var(--bone-dim); line-height:1.85; font-weight:300; font-size:1.02rem;}
+  .about-body p{margin-bottom:18px;}
+  .stat-strip{display:flex; gap:50px; margin-top:40px; flex-wrap:wrap;}
+  .stat{font-family:var(--mono);}
+  .stat .num{font-family:var(--disp); font-size:2.2rem; color:var(--amber); font-weight:500;}
+  .stat .label{font-size:11px; color:var(--bone-dim); letter-spacing:0.08em; text-transform:uppercase; margin-top:4px;}
+
+  /* ===== contact ===== */
+  .contact{background:var(--ink-2); border-bottom:none;}
+  .contact-title{
+    font-family:var(--disp); font-weight:500; font-size:clamp(2.6rem,7vw,5.6rem); line-height:0.98;
+    letter-spacing:-0.01em; max-width:16ch;
+  }
+  .contact-title i{font-style:italic; color:var(--amber); font-weight:400;}
+  .contact-row{
+    display:flex; justify-content:space-between; align-items:flex-end; gap:30px; flex-wrap:wrap;
+    margin-top:56px; padding-top:26px; border-top:1px solid var(--line);
+  }
+  .contact-email{
+    font-family:var(--mono); font-size:clamp(1.1rem,2.4vw,1.5rem); color:var(--bone);
+    text-decoration:none; border-bottom:1px solid var(--amber-dim); padding-bottom:6px;
+    transition:color 0.3s, border-color 0.3s;
+  }
+  .contact-email:hover{color:var(--amber); border-color:var(--amber);}
+  .contact-links{display:flex; gap:28px; font-family:var(--mono); font-size:12px; letter-spacing:0.06em;}
+  .contact-links a{color:var(--bone-dim); text-decoration:none; transition:color 0.3s;}
+  .contact-links a:hover{color:var(--amber);}
+  .contact-loc{font-family:var(--mono); font-size:12px; color:var(--bone-dim); margin-top:18px;}
+
+  footer{
+    padding:30px clamp(20px,6vw,90px) 46px; display:flex; justify-content:space-between; align-items:center;
+    font-family:var(--mono); font-size:11px; color:var(--bone-dim); letter-spacing:0.05em; flex-wrap:wrap; gap:10px;
+  }
+</style>
+</head>
+<body>
+
+<div class="grain"></div>
+<div class="vignette"></div>
+
+<nav class="scrubber">
+  <div class="brand">N CUT <span>MEDIA</span></div>
+  <div class="rec"><span class="dot"></span>ON&nbsp;AIR</div>
+  <div class="clock" id="clock">00:00:00</div>
+</nav>
+
+<div class="track"><div class="track-fill" id="trackFill"></div></div>
+<div class="marks" id="marks">
+  <span data-i="0">00:00 OPEN</span>
+  <span data-i="1">00:14 FILMING</span>
+  <span data-i="2">00:32 CREDITS</span>
+  <span data-i="3">00:51 STUDIO</span>
+  <span data-i="4">01:12 CONTACT</span>
+</div>
+
+<section class="hero" id="s0">
+  <div class="hero-eyebrow">Reel 001 — Delhi, India</div>
+  <h1 class="title">N Cut Media<em>a one-man cinematic studio</em></h1>
+  <p class="hero-sub">Every frame, every cut, every voice on set belongs to one person. N Cut Media is Tinkoo's studio — where direction, performance, camera, and edit are held in a single hand, deliberately, from first draft to final grade.</p>
+  <div class="hero-roles">
+    <span>Director</span><span>Writer</span><span>Actor</span><span>Cinematographer</span><span>Editor</span><span>Animator</span>
+  </div>
+  <div class="scrolldown"><div class="bar"></div>SCROLL</div>
+</section>
+
+<section class="now-filming" id="s1">
+  <div class="tc">Timecode 00:14:02</div>
+  <div class="nf-badge"><span class="dot"></span>Currently in Production</div>
+  <div class="nf-grid">
+    <div class="reveal">
+      <div class="nf-title">Chiteri<br><i>2026 — 2027</i></div>
+      <p class="nf-desc">A feature film rooted in the culture of Bundelkhand — its folk music, oral literature, visual art, food, and history — built from the ground up on field research rather than borrowed reference. Currently in active pre-production and research.</p>
+    </div>
+    <div class="nf-meta reveal">
+      <div class="row"><span>Role</span><strong>Writer / Director</strong></div>
+      <div class="row"><span>Status</span><strong>In Development</strong></div>
+      <div class="row"><span>Setting</span><strong>Bundelkhand region</strong></div>
+      <div class="row"><span>Research</span><strong>Folk music, literature, art, history</strong></div>
+      <div class="row"><span>Language</span><strong>Hindi</strong></div>
+    </div>
+  </div>
+</section>
+
+<section id="s2">
+  <div class="tc">Timecode 00:32:18</div>
+  <h2 class="nf-title reveal" style="margin-bottom:10px;">End Credits<br><i>on rotation</i></h2>
+  <div class="credits-list">
+    <div class="credit-row reveal">
+      <div class="cue">01</div>
+      <div>
+        <div class="role">Director</div>
+        <div class="desc">Shapes the film from concept through final cut — tone, performance, and pace answer to one vision.</div>
+      </div>
+      <div class="tag">Chiteri, 2026</div>
+    </div>
+    <div class="credit-row reveal">
+      <div class="cue">02</div>
+      <div>
+        <div class="role">Writer</div>
+        <div class="desc">Scripts and research documents, built on primary cultural fieldwork rather than secondhand accounts.</div>
+      </div>
+      <div class="tag">Screen &amp; page</div>
+    </div>
+    <div class="credit-row reveal">
+      <div class="cue">03</div>
+      <div>
+        <div class="role">Cinematographer</div>
+        <div class="desc">Frames and lights every shot, treating the camera as an author's tool, not a technician's checklist.</div>
+      </div>
+      <div class="tag">On location</div>
+    </div>
+    <div class="credit-row reveal">
+      <div class="cue">04</div>
+      <div>
+        <div class="role">Actor</div>
+        <div class="desc">Steps in front of the lens when the story calls for it, understanding performance from both sides of the frame.</div>
+      </div>
+      <div class="tag">Screen</div>
+    </div>
+    <div class="credit-row reveal">
+      <div class="cue">05</div>
+      <div>
+        <div class="role">Editor</div>
+        <div class="desc">Cuts picture and sound in-house, keeping the film's rhythm in the same hands that shot it.</div>
+      </div>
+      <div class="tag">Post-production</div>
+    </div>
+    <div class="credit-row reveal">
+      <div class="cue">06</div>
+      <div>
+        <div class="role">Animator</div>
+        <div class="desc">Builds motion graphics and animated sequences where live action alone can't carry the story.</div>
+      </div>
+      <div class="tag">Post-production</div>
+    </div>
+  </div>
+</section>
+
+<section id="s3">
+  <div class="tc">Timecode 00:51:44</div>
+  <div class="about-grid">
+    <div class="reveal">
+      <p class="about-lead">One name in the <b>credits</b>, every department in <b>one hand</b>.</p>
+      <div class="stat-strip">
+        <div class="stat"><div class="num">06</div><div class="label">Roles held</div></div>
+        <div class="stat"><div class="num">01</div><div class="label">Studio</div></div>
+        <div class="stat"><div class="num">2026</div><div class="label">Chiteri begins</div></div>
+      </div>
+    </div>
+    <div class="about-body reveal">
+      <p>N Cut Media exists on the belief that a film keeps its voice best when it doesn't pass through too many hands. Tinkoo directs, writes, shoots, edits, and — when the story asks for it — performs, so that nothing gets translated or diluted between the idea and the screen.</p>
+      <p>Currently based in Delhi and studying Hindi Journalism &amp; Mass Communication, the studio's present focus is <em style="color:var(--bone); font-style:italic;">Chiteri</em>, a film built on direct, on-ground research into the Bundelkhand region — its stories, its music, and the people who carry them.</p>
+    </div>
+  </div>
+</section>
+
+<section class="contact" id="s4">
+  <div class="tc">Timecode 01:12:00</div>
+  <h2 class="contact-title reveal">Let's put something<br><i>in frame.</i></h2>
+  <div class="contact-row reveal">
+    <div>
+      <a href="mailto:hello@ncutmedia.studio" class="contact-email">hello@ncutmedia.studio</a>
+      <div class="contact-loc">Based in Delhi, India — available for collaborations &amp; commissions</div>
+    </div>
+    <div class="contact-links">
+      <a href="#">Instagram</a>
+      <a href="#">Letterboxd</a>
+      <a href="#">Vimeo</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <span>© 2026 N CUT MEDIA — TINKOO</span>
+  <span>END OF REEL</span>
+</footer>
+
+<script>
+  // running clock since page load
+  const clockEl = document.getElementById('clock');
+  const start = Date.now();
+  function pad(n){return n.toString().padStart(2,'0');}
+  setInterval(()=>{
+    const el = Math.floor((Date.now()-start)/1000);
+    const h = Math.floor(el/3600), m = Math.floor((el%3600)/60), s = el%60;
+    clockEl.textContent = `${pad(h)}:${pad(m)}:${pad(s)}`;
+  }, 1000);
+
+  // scroll progress + active marker
+  const fill = document.getElementById('trackFill');
+  const marks = Array.from(document.querySelectorAll('.marks span'));
+  const sections = ['s0','s1','s2','s3','s4'].map(id=>document.getElementById(id));
+
+  function onScroll(){
+    const doc = document.documentElement;
+    const pct = (doc.scrollTop) / (doc.scrollHeight - doc.clientHeight) * 100;
+    fill.style.width = pct + '%';
+
+    let activeIdx = 0;
+    sections.forEach((sec,i)=>{
+      const r = sec.getBoundingClientRect();
+      if(r.top <= window.innerHeight*0.4) activeIdx = i;
+    });
+    marks.forEach((m,i)=> m.classList.toggle('active', i===activeIdx));
+  }
+  document.addEventListener('scroll', onScroll, {passive:true});
+  onScroll();
+
+  // reveal on intersect
+  const io = new IntersectionObserver((entries)=>{
+    entries.forEach(e=>{
+      if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); }
+    });
+  }, {threshold:0.15});
+  document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+</script>
+
+</body>
+</html>
